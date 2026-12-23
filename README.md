@@ -170,20 +170,28 @@ firestore.rules                 who may read and write
 
 ## Running the app
 
-The app is **already connected to a Firebase project**, and
-`lib/firebase_options.dart` holds the web configuration. To run it as it is:
+`lib/firebase_options.dart` is **not in this repository** — it is listed in
+`.gitignore`, because it holds the settings of one particular Firebase
+project. You have to create it before the app will compile:
 
 ```bash
 flutter pub get
+cp lib/firebase_options.example.dart lib/firebase_options.dart
+```
+
+On Windows PowerShell use `Copy-Item` instead of `cp`. Then open the copy and
+replace `YOUR_API_KEY`, `YOUR_APP_ID`, `YOUR_MESSAGING_SENDER_ID` and
+`YOUR_PROJECT_ID` with the values from your own project (Firebase console →
+Project settings → Your apps → Web app → Config), and run:
+
+```bash
 flutter run -d chrome
 ```
 
-Android also builds (`flutter build apk`), but `firebase_options.dart`
-currently carries web settings only — run `flutterfire configure` to add the
-Android and iOS entries before running on a phone or emulator.
-
-The rest of this section is how to point the app at a **different** Firebase
-project of your own.
+Sections 2 to 6 below explain how to create that Firebase project, enable
+Email/Password sign-in and publish the database rules. Running
+`flutterfire configure` writes `lib/firebase_options.dart` for you and also
+adds the Android and iOS entries, which the example file does not carry.
 
 ### 1. Requirements
 
