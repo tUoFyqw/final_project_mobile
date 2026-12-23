@@ -1,0 +1,25 @@
+rules_version = '2';
+
+// Security rules decide who may read and write. They run on Google's
+// servers, so they cannot be bypassed by changing the app.
+//
+// The whole rule here is: you may only touch documents that live under
+// your own user id. Because the tasks are stored inside the user document
+// (users/{userId}/tasks/{taskId}), that one condition protects both the
+// profile and every task.
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // users/{userId}  -> the profile document (name, email, countryCode)
+    match /users/{userId} {
+      allow read, write: if request.auth != null
+                         && request.auth.uid == userId;
+
+      // users/{userId}/tasks/{taskId}  -> one document per task
+      match /tasks/{taskId} {
+        allow read, write: if request.auth != null
+                           && request.auth.uid == userId;
+      }
+    }
+  }
+}
