@@ -5,15 +5,9 @@ import '../models/planner_entry.dart';
 import '../models/task.dart';
 import '../services/task_service.dart';
 
-/// Adds a new task, or edits an existing one.
-///
-/// One screen does both jobs: when [existingTask] is null it is in "add"
-/// mode, otherwise it is in "edit" mode. That saves writing a second,
-/// nearly identical screen.
 class AddTaskScreen extends StatefulWidget {
   final TaskService taskService;
 
-  /// The holidays downloaded by HomeScreen, used for the deadline warning.
   final List<Holiday> holidays;
 
   final Task? existingTask;
@@ -39,7 +33,6 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
   bool _isSaving = false;
   String _error = '';
 
-  /// True when we are changing a task that already exists.
   bool get _isEditing => widget.existingTask != null;
 
   @override
@@ -49,10 +42,8 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
     final Task? task = widget.existingTask;
 
     if (task == null) {
-      // New task: default the deadline to tomorrow.
       _dueDate = DateTime.now().add(const Duration(days: 1));
     } else {
-      // Edit: fill every field with the values the task already has.
       _titleController.text = task.title;
       _subjectController.text = task.subject;
       _notesController.text = task.notes;
@@ -69,11 +60,6 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
     super.dispose();
   }
 
-  /// Looks through the holidays from the API for one on the chosen day.
-  /// Returns null when the day is an ordinary day.
-  ///
-  /// This is the point where the API result actually changes what the user
-  /// sees: the warning appears only because the real response said so.
   Holiday? _holidayOnDueDate() {
     for (final Holiday holiday in widget.holidays) {
       if (holiday.fallsOn(_dueDate)) return holiday;
@@ -109,7 +95,6 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
 
     try {
       if (_isEditing) {
-        // copyWith keeps the id and the done flag, and replaces the rest.
         final Task updated = widget.existingTask!.copyWith(
           title: title,
           subject: _subjectController.text.trim(),
@@ -119,7 +104,6 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
         );
         await widget.taskService.updateTask(updated);
       } else {
-        // The id is empty: Firestore will create the real one in addTask.
         final Task newTask = Task(
           id: '',
           title: title,
@@ -132,7 +116,7 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
       }
 
       if (!mounted) return;
-      Navigator.pop(context); // back to the list, which updates by itself
+      Navigator.pop(context);
     } catch (e) {
       setState(() {
         _error = 'Could not save the task. Check your connection.';
@@ -142,8 +126,6 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
   }
 
   Future<void> _delete() async {
-    // showDialog returns a Future, and the value comes from Navigator.pop
-    // inside the dialog: true for delete, false or null for cancel.
     final bool? confirmed = await showDialog<bool>(
       context: context,
       builder: (BuildContext context) {
@@ -225,8 +207,6 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
             const Text('Priority', style: TextStyle(fontWeight: FontWeight.bold)),
             const SizedBox(height: 8),
             Row(
-              // Task.priorities is the single list of allowed values, so a
-              // new priority would only have to be added in the model.
               children: Task.priorities.map((String value) {
                 return Padding(
                   padding: const EdgeInsets.only(right: 8),
@@ -252,8 +232,6 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
               ),
             ),
 
-            // The holiday warning. It appears only when the API returned a
-            // holiday that falls on the selected day.
             if (clash != null) ...[
               const SizedBox(height: 12),
               Container(
@@ -298,7 +276,6 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
     );
   }
 
-  /// "Mon, 21 Mar 2026  (In 5 days)"
   String _formatDue() {
     final int days = dateOnly(_dueDate)
         .difference(dateOnly(DateTime.now()))
@@ -315,7 +292,6 @@ class _AddTaskScreenState extends State<AddTaskScreen> {
       when = '${-days} days ago';
     }
 
-    // DateFormat lives in the model file's import; reuse the same style.
     return '${_dueDate.day}/${_dueDate.month}/${_dueDate.year}  ($when)';
   }
 }

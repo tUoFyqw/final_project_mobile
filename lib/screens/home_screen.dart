@@ -10,13 +10,6 @@ import 'profile_screen.dart';
 import 'tasks_screen.dart';
 import 'upcoming_screen.dart';
 
-/// The shell of the signed-in app: an AppBar, a body that changes with the
-/// bottom bar, and a floating button for adding a task.
-///
-/// The holiday list is downloaded HERE, once, and handed down to the screens
-/// that need it (Upcoming, Holidays, Add task). Keeping shared data in the
-/// parent is called "lifting state up": without it, three screens would each
-/// call the API separately and could disagree with each other.
 class HomeScreen extends StatefulWidget {
   const HomeScreen({super.key});
 
@@ -28,13 +21,10 @@ class _HomeScreenState extends State<HomeScreen> {
   final AuthService _authService = AuthService();
   final HolidayApi _holidayApi = HolidayApi();
 
-  /// Built once, because it needs the uid of the signed-in user.
   late final TaskService _taskService = TaskService(_authService.currentUid);
 
-  /// Which bottom tab is selected: 0 Upcoming, 1 Tasks, 2 Holidays, 3 Profile.
   int _tabIndex = 0;
 
-  // ---- Shared holiday state ------------------------------------------------
   String _countryCode = 'IQ';
   int _year = DateTime.now().year;
   List<Holiday> _holidays = [];
@@ -47,20 +37,16 @@ class _HomeScreenState extends State<HomeScreen> {
     _startUp();
   }
 
-  /// Reads the saved country from Firestore, then downloads its holidays.
   Future<void> _startUp() async {
     try {
       final Map<String, dynamic> profile = await _taskService.getProfileOnce();
-      // An account made before this field existed falls back to 'IQ'.
       _countryCode = (profile['countryCode'] ?? 'IQ') as String;
     } catch (e) {
-      // A profile read failure is not fatal: carry on with the default.
       debugPrint('Could not read profile: $e');
     }
     await _loadHolidays();
   }
 
-  /// Calls the API and puts the result (or the error) into the state.
   Future<void> _loadHolidays() async {
     setState(() {
       _holidaysLoading = true;
@@ -86,21 +72,17 @@ class _HomeScreenState extends State<HomeScreen> {
     }
   }
 
-  /// Called by the Profile screen when the user picks another country.
   Future<void> _changeCountry(String code) async {
     setState(() => _countryCode = code);
     await _taskService.setCountry(code);
     await _loadHolidays();
   }
 
-  /// Called by the Holidays screen when the user taps the year arrows.
   Future<void> _changeYear(int year) async {
     setState(() => _year = year);
     await _loadHolidays();
   }
 
-  /// Opens the add/edit screen. Passing the holidays lets that screen warn
-  /// the user when a deadline lands on a day off.
   void _openAddTask() {
     Navigator.push(
       context,
@@ -113,7 +95,6 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  /// Returns the widget for the selected tab.
   Widget _currentPage() {
     switch (_tabIndex) {
       case 0:
@@ -161,7 +142,6 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       body: SafeArea(child: _currentPage()),
 
-      // The add button only makes sense on the two task tabs.
       floatingActionButton: _tabIndex <= 1
           ? FloatingActionButton.extended(
               onPressed: _openAddTask,

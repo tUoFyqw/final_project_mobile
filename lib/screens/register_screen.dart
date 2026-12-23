@@ -3,8 +3,6 @@ import 'package:flutter/material.dart';
 
 import '../services/auth_service.dart';
 
-/// Create-account screen. Very close to LoginScreen, but it also asks for a
-/// name and a password confirmation, and it writes the profile document.
 class RegisterScreen extends StatefulWidget {
   const RegisterScreen({super.key});
 
@@ -32,8 +30,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
     super.dispose();
   }
 
-  /// Returns an error message, or an empty string when everything is fine.
-  /// Keeping the rules in their own function keeps _register() short.
   String _validate() {
     if (_nameController.text.trim().isEmpty) return 'Please enter your name.';
     if (_emailController.text.trim().isEmpty) return 'Please enter your email.';
@@ -66,17 +62,11 @@ class _RegisterScreenState extends State<RegisterScreen> {
         password: _passwordController.text,
       );
 
-      // Creating the account also signs the user in, so the StreamBuilder in
-      // main.dart will show HomeScreen. Popping removes this screen from the
-      // stack so the back button cannot return to it.
       if (!mounted) return;
       Navigator.pop(context);
     } on FirebaseAuthException catch (e) {
       setState(() => _error = _authService.readableError(e));
     } on FirebaseException catch (e) {
-      // The account itself was created, but writing the profile document
-      // failed. The usual cause is that the Firestore security rules have
-      // not been published yet, so say that instead of blaming the account.
       setState(() {
         _error = e.code == 'permission-denied'
             ? 'Account created, but the database refused the profile write.\n'

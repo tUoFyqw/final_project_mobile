@@ -4,11 +4,6 @@ import 'package:flutter/material.dart';
 import '../services/auth_service.dart';
 import 'register_screen.dart';
 
-/// Sign-in screen.
-///
-/// It is a StatefulWidget because three things change while it is on screen:
-/// the typed text, the "busy" spinner and the error message. Each change
-/// goes through setState, which asks Flutter to rebuild this widget.
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
@@ -19,7 +14,6 @@ class LoginScreen extends StatefulWidget {
 class _LoginScreenState extends State<LoginScreen> {
   final AuthService _authService = AuthService();
 
-  // Controllers read whatever the user typed into a TextField.
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
 
@@ -27,7 +21,6 @@ class _LoginScreenState extends State<LoginScreen> {
   bool _hidePassword = true;
   String _error = '';
 
-  /// Controllers hold memory, so they are released when the screen closes.
   @override
   void dispose() {
     _emailController.dispose();
@@ -39,7 +32,6 @@ class _LoginScreenState extends State<LoginScreen> {
     final String email = _emailController.text.trim();
     final String password = _passwordController.text;
 
-    // Simple checks first, so we do not call the network for empty fields.
     if (email.isEmpty || password.isEmpty) {
       setState(() => _error = 'Please fill in both fields.');
       return;
@@ -52,19 +44,15 @@ class _LoginScreenState extends State<LoginScreen> {
 
     try {
       await _authService.login(email: email, password: password);
-      // No Navigator.push here. The StreamBuilder in main.dart notices the
-      // sign-in and shows HomeScreen by itself.
     } on FirebaseAuthException catch (e) {
       setState(() => _error = _authService.readableError(e));
     } catch (e) {
       setState(() => _error = 'Something went wrong. Please try again.');
     } finally {
-      // `mounted` is false if the screen was removed while we were waiting.
       if (mounted) setState(() => _isLoading = false);
     }
   }
 
-  /// "Forgot password?" — Firebase sends the reset email.
   Future<void> _resetPassword() async {
     final String email = _emailController.text.trim();
 
@@ -135,7 +123,6 @@ class _LoginScreenState extends State<LoginScreen> {
                 ),
               ),
 
-              // The error line only exists when there is an error to show.
               if (_error.isNotEmpty) ...[
                 const SizedBox(height: 12),
                 Text(_error, style: const TextStyle(color: Colors.red)),
@@ -146,8 +133,6 @@ class _LoginScreenState extends State<LoginScreen> {
               SizedBox(
                 height: 48,
                 child: ElevatedButton(
-                  // A null onPressed disables the button, so the user cannot
-                  // tap Sign in twice while the first call is still running.
                   onPressed: _isLoading ? null : _login,
                   child: _isLoading
                       ? const SizedBox(
@@ -172,8 +157,6 @@ class _LoginScreenState extends State<LoginScreen> {
                   const Text('No account yet?'),
                   TextButton(
                     onPressed: () {
-                      // Navigator.push puts the register screen on top of
-                      // this one. Navigator.pop there brings us back.
                       Navigator.push(
                         context,
                         MaterialPageRoute(

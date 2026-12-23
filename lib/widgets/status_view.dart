@@ -1,17 +1,11 @@
 import 'package:flutter/material.dart';
 
-/// A small reusable widget for the three "nothing to show" situations:
-/// still loading, something went wrong, or the list is simply empty.
-///
-/// Writing it once stops the same Column being copied into every screen.
 class StatusView extends StatelessWidget {
   final IconData icon;
   final String message;
 
-  /// Shown under the message, e.g. the error text. Optional.
   final String? details;
 
-  /// When given, a "Try again" button appears. Optional.
   final VoidCallback? onRetry;
 
   const StatusView({
@@ -22,8 +16,6 @@ class StatusView extends StatelessWidget {
     this.onRetry,
   });
 
-  /// Named constructor for the spinner, so screens can write
-  /// `const StatusView.loading()`.
   const StatusView.loading({super.key})
       : icon = Icons.hourglass_empty,
         message = 'Loading...',
@@ -40,7 +32,6 @@ class StatusView extends StatelessWidget {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            // Ternary operator: spinner while loading, icon otherwise.
             isLoading
                 ? const CircularProgressIndicator()
                 : Icon(icon, size: 56, color: Colors.grey),

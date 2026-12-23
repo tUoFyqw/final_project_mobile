@@ -7,21 +7,11 @@ import '../services/task_service.dart';
 import '../widgets/entry_tile.dart';
 import '../widgets/status_view.dart';
 
-/// The home tab: one timeline of what is coming next.
-///
-/// This screen is the reason [PlannerEntry] exists. Tasks come from
-/// Firestore, holidays come from an HTTP request, but both are
-/// PlannerEntry objects, so they go into ONE list, are sorted by ONE
-/// comparison, and are drawn by ONE widget.
-///
-/// Without the shared parent class this screen would need two lists, two
-/// sorts and an `if (item is Task)` inside the builder.
 class UpcomingScreen extends StatelessWidget {
   final TaskService taskService;
   final List<Holiday> holidays;
   final bool holidaysLoading;
 
-  /// How far ahead the timeline looks.
   static const int daysAhead = 30;
 
   const UpcomingScreen({
@@ -31,11 +21,9 @@ class UpcomingScreen extends StatelessWidget {
     required this.holidaysLoading,
   });
 
-  /// Merges the two sources into one sorted list.
   List<PlannerEntry> _buildTimeline(List<Task> tasks) {
     final List<PlannerEntry> entries = [];
 
-    // Unfinished tasks only — a finished task is not "upcoming".
     for (final Task task in tasks) {
       if (!task.isDone && task.daysLeft <= daysAhead) {
         entries.add(task);
@@ -48,7 +36,6 @@ class UpcomingScreen extends StatelessWidget {
       }
     }
 
-    // The static method defined on the base class, used for both types.
     entries.sort(PlannerEntry.compareByDate);
     return entries;
   }
@@ -80,16 +67,12 @@ class UpcomingScreen extends StatelessWidget {
 
         return ListView.builder(
           padding: const EdgeInsets.only(bottom: 88),
-          // One extra row at the top for the header card.
           itemCount: timeline.length + 1,
           itemBuilder: (BuildContext context, int index) {
             if (index == 0) {
               return _Header(count: timeline.length, overdue: overdue);
             }
 
-            // The variable's type is the PARENT class. Dart decides at run
-            // time whether to run Task's or Holiday's version of icon,
-            // color and subtitle. That is polymorphism.
             final PlannerEntry entry = timeline[index - 1];
 
             return EntryTile(entry: entry);
@@ -100,7 +83,6 @@ class UpcomingScreen extends StatelessWidget {
   }
 }
 
-/// The card at the top of the timeline.
 class _Header extends StatelessWidget {
   final int count;
   final int overdue;

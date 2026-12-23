@@ -1,8 +1,3 @@
-// Tests for the model layer.
-//
-// These run with `flutter test` and need no Firebase and no internet,
-// because they only build objects and check what the getters return.
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:study_planner/models/holiday.dart';
 import 'package:study_planner/models/planner_entry.dart';
@@ -75,7 +70,6 @@ void main() {
       expect(map['notes'], 'two pages');
       expect(map['priority'], 'high');
       expect(map['isDone'], false);
-      // The id is not inside the map: Firestore stores it as the document id.
       expect(map.containsKey('id'), false);
     });
   });
@@ -129,14 +123,12 @@ void main() {
         'global': true,
       });
 
-      // Both objects are stored as the parent type.
       final List<PlannerEntry> entries = [task, holiday];
       entries.sort(PlannerEntry.compareByDate);
 
       expect(entries.first.title, 'Nowruz');
       expect(entries.last.title, 'Quiz');
 
-      // Same call, different result: each class gives its own icon.
       expect(entries.first.icon == entries.last.icon, false);
     });
   });

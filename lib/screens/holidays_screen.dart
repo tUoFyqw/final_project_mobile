@@ -4,11 +4,6 @@ import '../models/holiday.dart';
 import '../widgets/entry_tile.dart';
 import '../widgets/status_view.dart';
 
-/// Shows the public holidays that came back from the API.
-///
-/// This screen owns no data of its own. Everything is passed in by
-/// HomeScreen, and every button calls back up to HomeScreen. That keeps one
-/// copy of the holiday list in the whole app.
 class HolidaysScreen extends StatelessWidget {
   final List<Holiday> holidays;
   final bool isLoading;
@@ -16,10 +11,8 @@ class HolidaysScreen extends StatelessWidget {
   final int year;
   final String countryCode;
 
-  /// Called when the user taps the year arrows.
   final Future<void> Function(int year) onYearChanged;
 
-  /// Called by the "Try again" button.
   final Future<void> Function() onRetry;
 
   const HolidaysScreen({
@@ -111,7 +104,6 @@ class HolidaysScreen extends StatelessWidget {
 
         return EntryTile(
           entry: holiday,
-          // Past holidays are shown faded so the next one stands out.
           strikeThrough: holiday.isPast,
           trailing: holiday.isPast
               ? const Text('Passed', style: TextStyle(color: Colors.grey))

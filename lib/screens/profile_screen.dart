@@ -6,13 +6,11 @@ import '../services/auth_service.dart';
 import '../services/holiday_api.dart';
 import '../services/task_service.dart';
 
-/// Account details, task statistics, the country setting and sign out.
 class ProfileScreen extends StatefulWidget {
   final AuthService authService;
   final TaskService taskService;
   final String countryCode;
 
-  /// Tells HomeScreen to save the new country and reload the holidays.
   final Future<void> Function(String code) onCountryChanged;
 
   const ProfileScreen({
@@ -30,7 +28,6 @@ class ProfileScreen extends StatefulWidget {
 class _ProfileScreenState extends State<ProfileScreen> {
   final HolidayApi _holidayApi = HolidayApi();
 
-  /// The dropdown options, downloaded from the second API endpoint.
   List<Country> _countries = [];
   bool _countriesLoading = true;
 
@@ -50,7 +47,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
       });
     } catch (e) {
       if (!mounted) return;
-      // If the list cannot be downloaded the dropdown is simply hidden.
       setState(() => _countriesLoading = false);
     }
   }
@@ -77,8 +73,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
 
     if (yes == true) {
-      // The StreamBuilder in main.dart sees the sign-out and shows the
-      // login screen, so there is nothing to navigate here.
       await widget.authService.signOut();
     }
   }
@@ -110,8 +104,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  /// Name and email. The name comes from the Firestore profile document,
-  /// the email comes from Firebase Authentication.
   Widget _buildAccountCard() {
     return Card(
       child: StreamBuilder<Map<String, dynamic>>(
@@ -125,7 +117,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
             leading: CircleAvatar(
               radius: 28,
               child: Text(
-                // First letter of the name, as a simple avatar.
                 name.isEmpty ? '?' : name[0].toUpperCase(),
                 style: const TextStyle(fontSize: 22),
               ),
@@ -144,7 +135,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  /// Live counts, straight from the same task stream the list uses.
   Widget _buildStatsCard() {
     return Card(
       child: Padding(
@@ -189,8 +179,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  /// Picks which country's holidays the app downloads. The choice is saved
-  /// in Firestore, so it is still there on the next sign-in.
   Widget _buildCountryCard() {
     return Card(
       child: Padding(
@@ -250,8 +238,6 @@ class _ProfileScreenState extends State<ProfileScreen> {
     );
   }
 
-  /// A DropdownButton crashes if its value is not in the item list, so the
-  /// saved code is only used when the API really returned it.
   String? _selectedValue() {
     for (final Country country in _countries) {
       if (country.code == widget.countryCode) return country.code;

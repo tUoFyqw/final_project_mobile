@@ -7,7 +7,6 @@ import '../widgets/entry_tile.dart';
 import '../widgets/status_view.dart';
 import 'add_task_screen.dart';
 
-/// The full task list with a progress summary and a filter.
 class TasksScreen extends StatefulWidget {
   final TaskService taskService;
   final List<Holiday> holidays;
@@ -23,11 +22,8 @@ class TasksScreen extends StatefulWidget {
 }
 
 class _TasksScreenState extends State<TasksScreen> {
-  /// 'all', 'pending' or 'done'. Only this screen cares about it, so it is
-  /// kept here and not in HomeScreen.
   String _filter = 'all';
 
-  /// Applies the selected filter to the list that came from Firestore.
   List<Task> _applyFilter(List<Task> tasks) {
     if (_filter == 'pending') {
       return tasks.where((task) => !task.isDone).toList();
@@ -45,7 +41,7 @@ class _TasksScreenState extends State<TasksScreen> {
         builder: (context) => AddTaskScreen(
           taskService: widget.taskService,
           holidays: widget.holidays,
-          existingTask: task, // not null => the screen works in edit mode
+          existingTask: task,
         ),
       ),
     );
@@ -53,8 +49,6 @@ class _TasksScreenState extends State<TasksScreen> {
 
   @override
   Widget build(BuildContext context) {
-    // StreamBuilder rebuilds this part every time the tasks change in
-    // Firestore, on this phone or on any other device of the same account.
     return StreamBuilder<List<Task>>(
       stream: widget.taskService.watchTasks(),
       builder: (BuildContext context, AsyncSnapshot<List<Task>> snapshot) {
@@ -93,7 +87,6 @@ class _TasksScreenState extends State<TasksScreen> {
                       message: 'Nothing matches this filter',
                     )
                   : ListView.builder(
-                      // Leaves room under the last card for the FAB.
                       padding: const EdgeInsets.only(bottom: 88),
                       itemCount: shown.length,
                       itemBuilder: (BuildContext context, int index) {
@@ -106,9 +99,6 @@ class _TasksScreenState extends State<TasksScreen> {
                           trailing: Checkbox(
                             value: task.isDone,
                             onChanged: (bool? value) {
-                              // Writing to Firestore is enough: the stream
-                              // above delivers the new list and the UI
-                              // redraws. No setState needed here.
                               widget.taskService.setDone(
                                 task.id,
                                 value ?? false,
@@ -149,10 +139,6 @@ class _TasksScreenState extends State<TasksScreen> {
   }
 }
 
-/// The summary card at the top of the task list.
-///
-/// It is a separate StatelessWidget because it only needs the list handed to
-/// it; splitting it out keeps the build method of TasksScreen readable.
 class _ProgressCard extends StatelessWidget {
   final List<Task> tasks;
 
@@ -166,7 +152,6 @@ class _ProgressCard extends StatelessWidget {
     final int dueToday =
         tasks.where((task) => !task.isDone && task.isToday).length;
 
-    // Guard against dividing by zero when there are no tasks.
     final double progress = total == 0 ? 0 : done / total;
 
     return Card(
@@ -219,7 +204,6 @@ class _ProgressCard extends StatelessWidget {
   }
 }
 
-/// One small number + label pair inside the progress card.
 class _Counter extends StatelessWidget {
   final String label;
   final int count;
@@ -233,8 +217,6 @@ class _Counter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // Expanded shares the row width equally between the three counters and
-    // prevents the overflow stripes when a label is long.
     return Expanded(
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 8),
