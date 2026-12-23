@@ -170,6 +170,21 @@ firestore.rules                 who may read and write
 
 ## Running the app
 
+The app is **already connected to a Firebase project**, and
+`lib/firebase_options.dart` holds the web configuration. To run it as it is:
+
+```bash
+flutter pub get
+flutter run -d chrome
+```
+
+Android also builds (`flutter build apk`), but `firebase_options.dart`
+currently carries web settings only — run `flutterfire configure` to add the
+Android and iOS entries before running on a phone or emulator.
+
+The rest of this section is how to point the app at a **different** Firebase
+project of your own.
+
 ### 1. Requirements
 
 Flutter (3.27 or newer), Node.js 20+, and a Google account.
