@@ -73,6 +73,16 @@ class _RegisterScreenState extends State<RegisterScreen> {
       Navigator.pop(context);
     } on FirebaseAuthException catch (e) {
       setState(() => _error = _authService.readableError(e));
+    } on FirebaseException catch (e) {
+      // The account itself was created, but writing the profile document
+      // failed. The usual cause is that the Firestore security rules have
+      // not been published yet, so say that instead of blaming the account.
+      setState(() {
+        _error = e.code == 'permission-denied'
+            ? 'Account created, but the database refused the profile write.\n'
+                'Publish firestore.rules in the Firebase console.'
+            : 'Database error: ${e.code}';
+      });
     } catch (e) {
       setState(() => _error = 'Could not create the account.');
     } finally {
